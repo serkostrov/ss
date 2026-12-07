@@ -1501,6 +1501,7 @@ export type Database = {
           p_is_active?: boolean | null
           p_telegram_username?: string | null
           p_max_username?: string | null
+          p_show_contacts_to_members?: boolean | null
         }
         Returns: Database['public']['Tables']['representatives']['Row']
       }

@@ -11,6 +11,8 @@ import {
 } from '@shared/api'
 import { notify } from '@shared/lib/notify'
 
+import type { RepresentativeFormValues } from './schemas'
+
 function listKey(filters: RepresentativesListFilters) {
   return queryKeys.representatives.list({
     search: filters.search?.trim() || '',
@@ -69,7 +71,7 @@ export function useCompanyOptionsForReps() {
 export function useUpsertRepresentativeMutation() {
   return useSupabaseMutation((input: RepresentativeInput) => representativesService.upsert(input), {
     ensureFreshSession: true,
-    invalidateKeys: invalidateAll,
+    invalidateKeys: [...invalidateAll, queryKeys.auth.all, queryKeys.directory.all],
     onSuccess: (_data, variables) => {
       notify.success(variables.id ? 'Представитель сохранён' : 'Представитель создан')
     },
@@ -169,21 +171,12 @@ export function useAssignMemberToCompanyMutation(companyId: string) {
 }
 
 export function toRepresentativeInput(
-  values: {
-    companyId: string
-    fullName: string
-    position?: string
-    phone?: string
-    email?: string
-    telegramUsername?: string
-    isPrimary: boolean
-    isActive: boolean
-  },
-  id?: string,
+  values: RepresentativeFormValues,
+  representative?: Representative | null,
 ): RepresentativeInput {
   const telegram = (values.telegramUsername ?? '').trim().replace(/^@+/, '')
   return {
-    id,
+    id: representative?.id,
     company_id: values.companyId,
     full_name: values.fullName,
     position: values.position || null,
@@ -194,6 +187,10 @@ export function toRepresentativeInput(
     pd_consent: true,
     is_primary: values.isPrimary,
     is_active: values.isActive,
+    show_contacts_to_members:
+      representative && values.showContactsToMembers !== representative.show_contacts_to_members
+        ? values.showContactsToMembers
+        : undefined,
   }
 }
 

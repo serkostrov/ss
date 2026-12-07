@@ -43,6 +43,7 @@ function toFormValues(
     telegramUsername: representative?.telegram_username ?? '',
     isPrimary: representative?.is_primary ?? false,
     isActive: representative?.is_active ?? true,
+    showContactsToMembers: representative?.show_contacts_to_members ?? true,
   }
 }
 
@@ -92,7 +93,7 @@ export function RepresentativeFormDialog({
     }
 
     const saved = await upsertMutation.mutateAsync(
-      toRepresentativeInput(parsed.data, representative?.id),
+      toRepresentativeInput(parsed.data, representative),
     )
     onOpenChange(false)
     if (!isEdit) {
@@ -198,6 +199,16 @@ export function RepresentativeFormDialog({
         </label>
         {errors.isPrimary ? (
           <p className="text-destructive text-sm font-medium sm:col-span-2">{errors.isPrimary}</p>
+        ) : null}
+
+        {isEdit ? (
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <Checkbox
+              checked={values.showContactsToMembers}
+              onCheckedChange={(checked) => patch('showContactsToMembers', checked === true)}
+            />
+            Показывать контакты участникам
+          </label>
         ) : null}
       </div>
     </Modal>

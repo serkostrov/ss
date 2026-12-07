@@ -46,6 +46,7 @@ export const representativeFormSchema = z
     telegramUsername: optionalMessengerUsername,
     isPrimary: z.boolean(),
     isActive: z.boolean(),
+    showContactsToMembers: z.boolean(),
   })
   .superRefine((values, ctx) => {
     if (values.isPrimary && !values.isActive) {

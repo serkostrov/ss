@@ -28,6 +28,7 @@ export type RepresentativeInput = {
   pd_consent?: boolean
   is_primary?: boolean
   is_active?: boolean
+  show_contacts_to_members?: boolean
 }
 
 export type RepresentativesListFilters = {
@@ -310,6 +311,7 @@ export const representativesService = {
       p_pd_consent: input.pd_consent ?? true,
       p_is_primary: input.is_primary ?? false,
       p_is_active: input.is_active ?? true,
+      p_show_contacts_to_members: input.show_contacts_to_members,
     })
 
     const full = await this.getById(row.id)
