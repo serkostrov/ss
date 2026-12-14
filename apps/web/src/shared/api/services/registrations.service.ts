@@ -57,6 +57,7 @@ export type RepresentativeOption = {
 export type CompanyOption = {
   id: string
   name: string
+  inn: string | null
   accessStatus: TableRow<'companies'>['access_status']
 }
 
@@ -180,10 +181,20 @@ export const registrationsService = {
       .order('full_name', { ascending: true })
       .limit(100)
 
-    const term = search?.trim()
+    const term = search
+      ?.trim()
+      .replace(/[%_,()"]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
     if (term) {
       const pattern = `%${term}%`
-      query = query.or(`full_name.ilike.${pattern},email.ilike.${pattern}`)
+      query = query.or(
+        [
+          `full_name.ilike."${pattern}"`,
+          `email.ilike."${pattern}"`,
+          `phone.ilike."${pattern}"`,
+        ].join(','),
+      )
     }
 
     const result = (await query) as QueryResult<
@@ -214,23 +225,52 @@ export const registrationsService = {
   async listCompanies(search?: string): Promise<CompanyOption[]> {
     let query = supabaseClient
       .from('companies')
-      .select('id, name, access_status')
+      .select('id, name, inn, access_status')
       .order('name', { ascending: true })
       .limit(100)
 
-    const term = search?.trim()
+    const term = search
+      ?.trim()
+      .replace(/[%_,()"]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
     if (term) {
-      query = query.ilike('name', `%${term}%`)
+      const pattern = `%${term}%`
+      query = query.or([`name.ilike."${pattern}"`, `inn.ilike."${pattern}"`].join(','))
     }
 
     const result = (await query) as QueryResult<
-      Array<Pick<TableRow<'companies'>, 'id' | 'name' | 'access_status'>>
+      Array<Pick<TableRow<'companies'>, 'id' | 'name' | 'inn' | 'access_status'>>
     >
     const rows = assertResult(result)
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
+      inn: row.inn,
       accessStatus: row.access_status,
     }))
+  },
+
+  async findCompanyByInn(innInput: string): Promise<CompanyOption | null> {
+    const inn = innInput.replace(/\D/g, '').slice(0, 12)
+    if (!/^\d{10}(\d{2})?$/.test(inn)) return null
+
+    const result = (await supabaseClient
+      .from('companies')
+      .select('id, name, inn, access_status')
+      .eq('inn', inn)
+      .maybeSingle()) as QueryResult<Pick<
+      TableRow<'companies'>,
+      'id' | 'name' | 'inn' | 'access_status'
+    > | null>
+
+    const row = assertResult(result)
+    if (!row) return null
+    return {
+      id: row.id,
+      name: row.name,
+      inn: row.inn,
+      accessStatus: row.access_status,
+    }
   },
 }

@@ -157,6 +157,7 @@ export const queryKeys = {
     representatives: (search?: string) =>
       ['apss', 'registrations', 'representatives', search ?? ''] as const,
     companies: (search?: string) => ['apss', 'registrations', 'companies', search ?? ''] as const,
+    companyByInn: (inn: string) => ['apss', 'registrations', 'company-by-inn', inn] as const,
   },
   directory: {
     all: ['apss', 'directory'] as const,

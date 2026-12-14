@@ -54,6 +54,24 @@ export function useCompanyOptions(search = '') {
   )
 }
 
+export function useCompanyByInn(inn: string | null | undefined) {
+  const digits = (inn ?? '').replace(/\D/g, '').slice(0, 12)
+  const enabled = /^\d{10}(\d{2})?$/.test(digits)
+  return useSupabaseQuery(
+    queryKeys.registrations.companyByInn(enabled ? digits : 'none'),
+    () => {
+      if (!enabled) return Promise.resolve(null)
+      return registrationsService.findCompanyByInn(digits)
+    },
+    {
+      enabled,
+      ensureFreshSession: true,
+      staleTime: 60_000,
+      meta: { suppressErrorToast: true },
+    },
+  )
+}
+
 const invalidateAll = [queryKeys.registrations.all]
 
 function buildCreatePayload(

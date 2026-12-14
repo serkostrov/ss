@@ -10,6 +10,7 @@ export {
   useSetUserStatusMutation,
   useRepresentativeOptions,
   useCompanyOptions,
+  useCompanyByInn,
 } from './model/use-registrations'
 
 export {
