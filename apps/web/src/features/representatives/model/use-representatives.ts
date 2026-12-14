@@ -187,10 +187,7 @@ export function toRepresentativeInput(
     pd_consent: true,
     is_primary: values.isPrimary,
     is_active: values.isActive,
-    show_contacts_to_members:
-      representative && values.showContactsToMembers !== representative.show_contacts_to_members
-        ? values.showContactsToMembers
-        : undefined,
+    show_contacts_to_members: values.showContactsToMembers,
   }
 }
 

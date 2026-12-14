@@ -311,7 +311,7 @@ export const representativesService = {
       p_pd_consent: input.pd_consent ?? true,
       p_is_primary: input.is_primary ?? false,
       p_is_active: input.is_active ?? true,
-      p_show_contacts_to_members: input.show_contacts_to_members,
+      p_show_contacts_to_members: input.show_contacts_to_members ?? null,
     })
 
     const full = await this.getById(row.id)
@@ -350,6 +350,7 @@ export const representativesService = {
       pd_consent: current.pd_consent,
       is_primary: isActive ? current.is_primary : false,
       is_active: isActive,
+      show_contacts_to_members: current.show_contacts_to_members,
     })
   },
 

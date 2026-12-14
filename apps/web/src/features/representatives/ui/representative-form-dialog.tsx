@@ -201,15 +201,19 @@ export function RepresentativeFormDialog({
           <p className="text-destructive text-sm font-medium sm:col-span-2">{errors.isPrimary}</p>
         ) : null}
 
-        {isEdit ? (
-          <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <Checkbox
-              checked={values.showContactsToMembers}
-              onCheckedChange={(checked) => patch('showContactsToMembers', checked === true)}
-            />
-            Показывать контакты участникам
-          </label>
-        ) : null}
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm sm:col-span-2">
+          <Checkbox
+            checked={values.showContactsToMembers}
+            onCheckedChange={(checked) => patch('showContactsToMembers', checked === true)}
+            className="mt-0.5"
+          />
+          <span>
+            <span className="block font-medium">Показывать контакты участникам</span>
+            <span className="text-muted-foreground mt-0.5 block text-xs">
+              Телефон и Telegram видны в справочнике.
+            </span>
+          </span>
+        </label>
       </div>
     </Modal>
   )
